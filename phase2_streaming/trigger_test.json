@@ -1,0 +1,3 @@
+{"WindowEnd": "2026-12-27T10:27:06.433006+00:00", "category": "W1", "EventVolume": 35, "AvgMetricValue": 0.42, "MaxLatencyMs": 80000}
+{"WindowEnd": "2026-12-27T10:27:06.433006+00:00", "category": "W2", "EventVolume": 32, "AvgMetricValue": 0.89, "MaxLatencyMs": 92000}
+{"WindowEnd": "2026-12-27T10:27:06.433006+00:00", "category": "W3", "EventVolume": 33, "AvgMetricValue": 0.75, "MaxLatencyMs": 60000}

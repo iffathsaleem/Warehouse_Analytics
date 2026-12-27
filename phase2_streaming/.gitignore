@@ -1,0 +1,23 @@
+
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+cwenv/
+
+# Credentials
+.env
+local.settings.json
+*.pem
+*.key
+
+# Deployment packages
+*.zip
+
+# Generated validation outputs
+streaming_results.csv
+streaming_alerts.csv
+warehouse_summary.csv

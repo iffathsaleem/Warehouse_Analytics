@@ -1,0 +1,17 @@
+traces
+| where timestamp > ago(24h)
+| where message contains "WAREHOUSE ALERT"
+| where message !contains "windows/testing/"
+| extend details = parse_json(
+    replace_string(message, "WAREHOUSE ALERT: ", "")
+)
+| project
+    timestamp,
+    Warehouse = tostring(details.warehouse),
+    WindowEnd = todatetime(details.window_end),
+    EventVolume = toint(details.event_volume),
+    AverageMetric = todouble(details.average_metric),
+    Threshold = todouble(details.threshold),
+    MaxLatencyMs = todouble(details.max_latency_ms),
+    Alert = tobool(details.alert)
+| order by timestamp desc
