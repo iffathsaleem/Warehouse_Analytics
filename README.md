@@ -41,6 +41,6 @@ The gate evaluates saved safety results. See the [Foundry setup guide](phase4_ml
 
 ## Data and credentials
 
-The lakehouse script expects `warehouse_iot_dataset.csv` under `raw/` in Bronze storage. The original CSV and full history export are excluded from the repository. The [sample context](phase4_ml/llm/docs/summary_context.json) includes ten source-derived records and their aggregates for inspection and offline tests.
+The lakehouse script expects `warehouse_iot_dataset.csv` under `raw/` in Bronze storage. The [data folder](data/) contains the original CSV, the full history export and the chronological training, validation and test splits. The [sample context](phase4_ml/llm/docs/summary_context.json) includes ten source-derived records and their aggregates for inspection and offline tests.
 
 Keep API keys in environment variables. Review the phase-specific configuration and storage paths before running cloud workloads.
