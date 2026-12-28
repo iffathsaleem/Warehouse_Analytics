@@ -1,0 +1,24 @@
+{
+  "key_findings": [
+    "The warehouse W1 has an average stock level of 104.5 units across the latest 10 historical records.",
+    "The average storage capacity is 240 units.",
+    "The average temperature recorded is 23.06 degrees Celsius.",
+    "The average transport delay is 64.9 seconds.",
+    "There are 3 products with inventory shortages: P144, P112, and P188.",
+    "The total shortage units across these products is 113 units.",
+    "No records indicate stock levels above capacity.",
+    "7 products have sufficient inventory status while 3 have shortages."
+  ],
+  "evidence_fields": [
+    "average_stock",
+    "average_capacity",
+    "average_temperature_c",
+    "average_delay_seconds",
+    "shortage_count",
+    "sufficient_count",
+    "shortage_products",
+    "total_shortage_units",
+    "above_capacity_count"
+  ],
+  "recommended_action": "Review replenishment requirements for products P144, P112, and P188 to address the total shortage of 113 units, subject to current inventory verification."
+}

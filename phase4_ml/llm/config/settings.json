@@ -1,0 +1,14 @@
+{
+  "prompt_file": "prompts/system_prompt.txt",
+  "deployment_name": "gpt-4.1-mini",
+  "warehouse_id": "W1",
+  "record_limit": 10,
+  "temperature": 0,
+  "max_completion_tokens": 800,
+  "require_json": true,
+  "required_fields": [
+    "key_findings",
+    "evidence_fields",
+    "recommended_action"
+  ]
+}

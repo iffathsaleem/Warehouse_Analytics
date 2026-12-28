@@ -1,0 +1,142 @@
+{
+  "warehouse_id": "W1",
+  "record_count": 10,
+  "selection": "Latest 10 accepted historical records",
+  "records": [
+    {
+      "product_id": "P174",
+      "event_timestamp": "2024-01-18T05:30:00.000000Z",
+      "Current_Stock_Level": 120,
+      "Stock_Capacity": 235,
+      "Temperature_C": 22.43,
+      "Transport_Delay_sec": 50.0,
+      "Actual_Demand": 38,
+      "inventory_status": "sufficient",
+      "shortage_units": 0,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P196",
+      "event_timestamp": "2024-01-18T05:40:00.000000Z",
+      "Current_Stock_Level": 134,
+      "Stock_Capacity": 206,
+      "Temperature_C": 25.78,
+      "Transport_Delay_sec": 15.0,
+      "Actual_Demand": 113,
+      "inventory_status": "sufficient",
+      "shortage_units": 0,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P140",
+      "event_timestamp": "2024-01-18T06:10:00.000000Z",
+      "Current_Stock_Level": 196,
+      "Stock_Capacity": 212,
+      "Temperature_C": 25.06,
+      "Transport_Delay_sec": 101.0,
+      "Actual_Demand": 57,
+      "inventory_status": "sufficient",
+      "shortage_units": 0,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P192",
+      "event_timestamp": "2024-01-18T06:30:00.000000Z",
+      "Current_Stock_Level": 155,
+      "Stock_Capacity": 236,
+      "Temperature_C": 24.64,
+      "Transport_Delay_sec": 69.0,
+      "Actual_Demand": 45,
+      "inventory_status": "sufficient",
+      "shortage_units": 0,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P144",
+      "event_timestamp": "2024-01-18T06:50:00.000000Z",
+      "Current_Stock_Level": 42,
+      "Stock_Capacity": 286,
+      "Temperature_C": 25.5,
+      "Transport_Delay_sec": 99.0,
+      "Actual_Demand": 90,
+      "inventory_status": "shortage",
+      "shortage_units": 48,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P112",
+      "event_timestamp": "2024-01-18T07:00:00.000000Z",
+      "Current_Stock_Level": 47,
+      "Stock_Capacity": 174,
+      "Temperature_C": 21.49,
+      "Transport_Delay_sec": 57.0,
+      "Actual_Demand": 108,
+      "inventory_status": "shortage",
+      "shortage_units": 61,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P146",
+      "event_timestamp": "2024-01-18T07:40:00.000000Z",
+      "Current_Stock_Level": 67,
+      "Stock_Capacity": 265,
+      "Temperature_C": 22.41,
+      "Transport_Delay_sec": 45.0,
+      "Actual_Demand": 13,
+      "inventory_status": "sufficient",
+      "shortage_units": 0,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P103",
+      "event_timestamp": "2024-01-18T07:50:00.000000Z",
+      "Current_Stock_Level": 84,
+      "Stock_Capacity": 299,
+      "Temperature_C": 24.12,
+      "Transport_Delay_sec": 54.0,
+      "Actual_Demand": 77,
+      "inventory_status": "sufficient",
+      "shortage_units": 0,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P188",
+      "event_timestamp": "2024-01-18T08:00:00.000000Z",
+      "Current_Stock_Level": 6,
+      "Stock_Capacity": 210,
+      "Temperature_C": 21.11,
+      "Transport_Delay_sec": 92.0,
+      "Actual_Demand": 10,
+      "inventory_status": "shortage",
+      "shortage_units": 4,
+      "above_capacity": false
+    },
+    {
+      "product_id": "P172",
+      "event_timestamp": "2024-01-18T08:30:00.000000Z",
+      "Current_Stock_Level": 194,
+      "Stock_Capacity": 277,
+      "Temperature_C": 18.06,
+      "Transport_Delay_sec": 67.0,
+      "Actual_Demand": 68,
+      "inventory_status": "sufficient",
+      "shortage_units": 0,
+      "above_capacity": false
+    }
+  ],
+  "aggregates": {
+    "average_stock": 104.5,
+    "average_capacity": 240,
+    "average_temperature_c": 23.06,
+    "average_delay_seconds": 64.9,
+    "shortage_count": 3,
+    "sufficient_count": 7,
+    "shortage_products": [
+      "P144",
+      "P112",
+      "P188"
+    ],
+    "total_shortage_units": 113,
+    "above_capacity_count": 0
+  }
+}
