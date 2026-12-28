@@ -1,0 +1,5 @@
+# Azure Databricks notebook environment. No additional pip packages required.
+# Runtime-provided imports: pyspark.sql and delta.tables (Delta Lake).
+# Compute must support the SparkContext and RDD APIs.
+# Databricks provides display(). Python provides csv, hashlib, io, time and typing.
+# Do not replace the managed Spark/Delta versions with pip-installed copies.

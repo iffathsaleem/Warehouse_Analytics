@@ -16,7 +16,7 @@ The project combines historical and streaming data on Microsoft Azure. A Streaml
 
 | Phase | Implementation |
 | --- | --- |
-| [1. Lakehouse](phase1_lakehouse/warehouse.py) | Process warehouse observations with Spark across Bronze, Silver and Gold layers, track changes with SCD Type 2 and prepare chronological data splits. |
+| [1. Lakehouse](phase1_lakehouse/README.md) | Process warehouse observations with Spark across Bronze, Silver and Gold layers, track changes with SCD Type 2 and prepare chronological data splits. |
 | [2. Streaming](phase2_streaming/) | Publish events to Azure Event Hubs, calculate windowed aggregates with Stream Analytics and process alerts with Azure Functions. |
 | [3. Serving and dashboard](phase3_serving/) | Explore Cosmos DB partitioning and request costs, query historical data in Azure Data Explorer and visualise results in Streamlit. |
 | [4.1 Classification](phase4_mlops/automl/) | Compare Azure AutoML classifiers and investigate whether the input features reveal the target. |
