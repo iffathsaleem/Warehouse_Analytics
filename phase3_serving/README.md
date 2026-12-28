@@ -37,7 +37,17 @@ Each document contains:
 The primary metric represents current stock in units.
 The secondary metric represents order fulfilment time in seconds.
 
-### Ingestion results
+### Concurrent bulk ingestion
+
+[ingest_products.py](ingest_products.py) uses one asynchronous Cosmos client and upserts the snapshot across product partitions. The [Microsoft Python SDK guide](https://learn.microsoft.com/en-us/python/api/overview/azure/cosmos-readme?view=azure-python) describes async concurrency as the alternative to native bulk requests. Each product has a distinct partition key, so a single transactional batch cannot cover this snapshot.
+
+The script checks the six fields, unique IDs, binary labels, finite metrics and the container partition path before writing. It accepts 1–1,000 prepared documents. The preparation step expects exactly 100 products for this dataset. A semaphore limits concurrent writes to five by default. Lower the limit if request-unit pressure or throttling is high.
+
+Each write uses the same product ID for both the document ID and partition key. Replaying a snapshot replaces those items without creating additional IDs. The operation is not atomic across products. Failed writes can leave a partial load. Inspect failed IDs and rerun the same input after resolving errors. The script never deletes unrelated items. Use a dedicated container because verification reads the six fields across all partitions and expects the stored set to equal the input.
+
+### Original sequential ingestion results
+
+The figures below came from the earlier sequential implementation. They are baseline measurements only. The concurrent version has been tested offline with a simulated container. A separate Azure run is needed to measure its write time and verify real service behaviour.
 
 | Metric | Result |
 |---|---:|
@@ -152,29 +162,33 @@ Features:
 Provision the database and container described above.
 The preparation script reads [the latest product snapshot](../data/snapshot.csv) directly.
 
-Install the dependencies:
+From the repository root run `cd phase3_serving` and install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Configure the following environment variables:
+Run the offline tests from this directory with `python -m unittest discover -s tests -v`. They prepare the committed snapshot in temporary storage and simulate concurrent writes, repeat runs, failures, invalid input and readback mismatches. No Azure credentials are needed.
+
+For a live run, configure the following environment variables:
 
 - COSMOS_ENDPOINT
 - COSMOS_KEY
 - COSMOS_DATABASE
 - COSMOS_CONTAINER
 
-The ingestion script requires write permission.
+The ingestion script needs container metadata access, write permission and readback access. Confirm the target before running. Live operations consume request units.
 
 Run the scripts in order:
 
 ```bash
 python prepare_documents.py
-python ingest_products.py
+python ingest_products.py --concurrency 5
 python partition_analysis.py
 python ru_benchmark.py
 ```
+
+For CW2 evidence, save the real terminal output showing the database, container, concurrency limit, successful and failed counts, write duration and verified count. Expect 100 successes, zero failures and 100 verified products on this snapshot. Write timing excludes the verification query. Keep the separate RU benchmark results distinct from ingestion timing.
 
 ## 7. Running the dashboard
 
