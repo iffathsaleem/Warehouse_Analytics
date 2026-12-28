@@ -1,0 +1,17 @@
+// Query 1: Warehouse stock and fulfilment analysis
+
+WarehouseHistory
+| where isnotempty(category)
+    and isnotnull(primary_metric)
+    and isnotnull(secondary_metric)
+| summarize
+    TotalObservations = count(),
+    P95StockUnits = percentile(primary_metric, 95),
+    AverageFulfilmentSeconds = avg(secondary_metric)
+    by category
+| project
+    Warehouse = category,
+    TotalObservations,
+    P95StockUnits = round(P95StockUnits, 2),
+    AverageFulfilmentSeconds = round(AverageFulfilmentSeconds, 2)
+| order by Warehouse asc

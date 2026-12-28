@@ -1,0 +1,14 @@
+// Daily warehouse activity visualisation
+
+WarehouseHistory
+| where isnotnull(event_timestamp)
+    and isnotempty(category)
+| summarize DailyVolume = count()
+    by bin(event_timestamp, 1d), category
+| order by event_timestamp asc
+| render timechart with (
+    title="Daily Warehouse Observation Volumes",
+    xtitle="Observation Date",
+    ytitle="Number of Observations",
+    series=category
+)

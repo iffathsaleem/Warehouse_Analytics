@@ -1,0 +1,15 @@
+// Query 3: Daily warehouse observation volumes
+// Uses original January 2024 observation timestamps
+// from the Phase 1 historical dataset.
+// Phase 2 replay timestamps are excluded.
+
+WarehouseHistory
+| where isnotnull(event_timestamp)
+    and isnotempty(category)
+| summarize DailyVolume = count()
+    by bin(event_timestamp, 1d), category
+| project
+    ObservationDate = event_timestamp,
+    Warehouse = category,
+    DailyVolume
+| order by ObservationDate asc, Warehouse asc

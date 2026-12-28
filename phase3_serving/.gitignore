@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Credentials
+.env
+.streamlit/secrets.toml
+
+# Generated documents
+products.json
+
+# Experimental outputs
+partition_analysis.csv
+ru_benchmark_results.csv
+ru_benchmark_summary.csv
+
+# Archives
+*.zip

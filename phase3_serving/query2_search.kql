@@ -1,0 +1,23 @@
+// Query 2: Full-word warehouse context search
+// summary_context is derived from structured warehouse fields.
+// Stock and delay occur throughout the generated descriptions.
+// Overflow identifies above-capacity observations.
+
+WarehouseHistory
+| where summary_context has_any ("stock", "delay", "overflow")
+| summarize
+    MatchingRecords = count(),
+    OverflowRecords = countif(summary_context has "overflow"),
+    AverageStockUnits = avg(primary_metric),
+    AverageFulfilmentSeconds = avg(secondary_metric)
+    by category
+| project
+    Warehouse = category,
+    MatchingRecords,
+    OverflowRecords,
+    OverflowPercentage = round(
+        100.0 * OverflowRecords / MatchingRecords, 2
+    ),
+    AverageStockUnits = round(AverageStockUnits, 2),
+    AverageFulfilmentSeconds = round(AverageFulfilmentSeconds, 2)
+| order by Warehouse asc

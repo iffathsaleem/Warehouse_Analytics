@@ -1,0 +1,11 @@
+// Validate historical warehouse observations
+
+WarehouseHistory
+| summarize DailyVolume = count()
+    by bin(event_timestamp, 1d), category
+| summarize
+    TotalObservations = sum(DailyVolume),
+    TotalDays = dcount(event_timestamp),
+    TotalWarehouses = dcount(category),
+    EarliestDate = min(event_timestamp),
+    LatestDate = max(event_timestamp)
