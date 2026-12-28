@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -81,6 +83,16 @@ def load_data():
     return pd.DataFrame(documents)
 
 
+GOLD_SNAPSHOT = Path(__file__).resolve().parents[2] / "data" / "gold_snapshot.parquet"
+OFFLINE = "Offline · Gold Parquet"
+COSMOS = "Azure Cosmos DB"
+
+
+@st.cache_data(ttl=300)
+def load_snapshot():
+    return pd.read_parquet(GOLD_SNAPSHOT, engine="pyarrow")
+
+
 # ---------------------------------------
 # SIDEBAR
 # ---------------------------------------
@@ -93,20 +105,28 @@ st.sidebar.caption(
 
 st.sidebar.divider()
 
+source = st.sidebar.radio("Data source", [COSMOS, OFFLINE])
+
 if st.sidebar.button("Refresh data"):
     load_data.clear()
+    load_snapshot.clear()
 
-# Load warehouse documents
-try:
-    df = load_data()
+if source == COSMOS:
+    try:
+        df = load_data()
+    except Exception as error:
+        st.warning(
+            f"Cosmos DB unavailable ({type(error).__name__}). "
+            "Showing the historical Gold snapshot."
+        )
+        source = OFFLINE
 
-except Exception as error:
-    st.error(
-        "Unable to retrieve data from Azure Cosmos DB. "
-        "Check your connection settings."
-    )
-    st.code(type(error).__name__)
-    st.stop()
+if source == OFFLINE:
+    try:
+        df = load_snapshot()
+    except (OSError, ValueError) as error:
+        st.error(f"Cannot read the local Gold snapshot ({type(error).__name__}).")
+        st.stop()
 
 if df.empty:
     st.warning("No product documents found.")
@@ -134,14 +154,12 @@ else:
 
 st.sidebar.divider()
 
-st.sidebar.write("**Data source**")
-st.sidebar.write("Azure Cosmos DB")
-
-st.sidebar.write("**Database**")
-st.sidebar.write("WarehouseDB")
-
-st.sidebar.write("**Container**")
-st.sidebar.write("Products")
+st.sidebar.write("**Showing**")
+st.sidebar.write(source)
+if source == COSMOS:
+    st.sidebar.caption("WarehouseDB / Products")
+else:
+    st.sidebar.caption("Historical product snapshot · January 2024")
 
 st.sidebar.divider()
 
@@ -374,6 +392,6 @@ st.download_button(
 st.divider()
 
 st.caption(
-    "Warehouse Analytics | Azure Cosmos DB | "
+    f"Warehouse Analytics | {source} | "
     "Latest product snapshot | Big Data Analytics"
 )

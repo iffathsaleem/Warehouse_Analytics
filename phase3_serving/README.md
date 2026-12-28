@@ -141,8 +141,7 @@ dataset ends at 08:30 UTC.
 
 ## 5. Streamlit Dashboard
 
-The local dashboard retrieves product documents from
-Azure Cosmos DB.
+The dashboard reads Cosmos DB or a local Parquet copy of the Gold product snapshot. Both loaders cache results for 300 seconds.
 
 Features:
 
@@ -198,25 +197,23 @@ For CW2 evidence, save the real terminal output showing the database, container,
 
 ## 7. Running the dashboard
 
-Navigate to the dashboard directory.
+From the repository root, activate a Python environment and run
 
 ```bash
-cd dashboard
-pip install -r requirements.txt
-```
-
-Create .streamlit/secrets.toml using the provided
-secrets.example.toml template.
-
-Configure the read-only Cosmos DB credentials.
-
-Launch the application:
-
-```bash
+cd phase3_serving/dashboard
+python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open http://localhost:8501 in a browser.
+Open http://localhost:8501 and select **Offline · Gold Parquet** for a local demonstration. This mode needs no Azure credentials. The sidebar and footer identify the active source. **Refresh data** clears both caches.
+
+For Cosmos DB, copy [secrets.example.toml](dashboard/secrets.example.toml) to `.streamlit/secrets.toml` in the dashboard directory and configure read-only credentials. Cosmos DB is the default. If its connection or query fails, the dashboard shows a warning and loads the local snapshot.
+
+### Offline data provenance
+
+The Phase 1 notebook exports the latest observation per product to `gold/exports/snapshot/` as CSV. The [conversion script](dashboard/export_snapshot.py) reads that [export](../data/snapshot.csv), keeps the five product fields and copies product_id into id to match the Cosmos schema. The [Parquet file](../data/gold_snapshot.parquet) contains 100 historical products from January 2024. Each row retains the latest observed stock and fulfilment time for one product.
+
+To regenerate the file after replacing the CSV, run `python export_snapshot.py` in the dashboard directory and refresh the dashboard. Check the counts and stock totals against section 5 for the supplied snapshot.
 
 ## 8. Security
 
