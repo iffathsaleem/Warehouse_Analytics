@@ -1,104 +1,55 @@
 # Phase 2 – Real-Time Streaming and Serverless Processing
 
-## Student information
+**w2052156 · EVEN track · Warehouse IoT** · [Project overview](../README.md)
 
-- Student ID: w2052156
-- Track: EVEN
-- Domain: Warehouse analytics
+This replay asks whether a warehouse's average stock risk exceeds the coursework threshold during a ten-second interval. It uses historical observations with a new clock. No live RFID devices or network latency measurements are involved.
 
-## 1. Architecture
+## 1. Architecture and evidence
 
-The streaming pipeline uses the following Azure services.
+[Python producer](producer.py) → Event Hubs → [Stream Analytics](windows.sql) → ADLS Gen2 → Event Grid → [Azure Function](function/function_app.py) → [Application Insights](monitoring.kql)
 
-Python asynchronous producer
-→ Azure Event Hubs
-→ Azure Stream Analytics
-→ Azure Data Lake Storage Gen2
-→ Azure Event Grid
-→ Azure Functions
-→ Application Insights
+The recorded deployment used a Basic Event Hubs namespace with one throughput unit, two hub partitions and one Stream Analytics streaming unit. The sections below correspond to CW2 criteria 2.1–2.3. Page numbers refer to the separate Phase 2 screenshot portfolio.
 
-## 2. Event producer
+## 2. Event producer · CW2 2.1
 
-The producer replays 2,500 historical warehouse observations
-obtained from the Phase 1 Silver dataset.
+The asynchronous producer reads [history.csv](../data/history.csv) from Phase 1 and verifies 2,500 rows with distinct record IDs. It orders observations by parsed source timestamp, then record ID. Products can recur across observations. Each source row contributes its own event.
 
-The implementation uses Python asyncio and azure-eventhub.
+| JSON field | Derivation |
+| --- | --- |
+| `event_id` | Prefix the source record ID with `replay-`. This ID repeats when the same file is replayed. |
+| `product_id` | Phase 1 product identifier derived from Product_ID |
+| `category` | Warehouse_ID, represented as W1, W2 or W3 |
+| `event_type` | Assign `alert` when risk exceeds 0.75. Otherwise use the zero-based send index modulo three, mapping 0 to `rfid_scan`, 1 to `pick` and 2 to `pack`. |
+| `metric_value` | Clip `1 - Current_Stock_Level / Stock_Capacity` to [0, 1]. Skip rows with nonpositive capacity or negative delay. |
+| `latency_ms` | Round Transport_Delay_sec multiplied by 1,000 to milliseconds. This measures the source transport delay. |
+| `event_timestamp` | UTC replay start plus the send index divided by 10 in seconds |
 
-Configuration:
+## 3. Replay timing and reliability
 
-- Event Hub: warehouse
-- Throughput units: 1
-- Partitions: 2
-- Target event rate: 10 events per second
-- SDK retry configuration: 3 retries
+The native January 2024 timestamps determine ordering and remain in the history export. The producer prints a new UTC start for each live run and schedules sends against the event loop clock at 10 events/s. The send index advances only after success. The event rules use no randomness. Save the printed start with each run because shifting it can change which events share a window. A new run need not reproduce the exact alert count.
 
-Failed sends are logged with their event identifier and
-exception type. Unrecoverable send failures stop execution.
+The SDK retry limit is three. If a send still fails, the producer prints the event ID and exception type and propagates the error. The finally block reports totals and elapsed time. Ctrl+C exits the asynchronous client context. There is no restart checkpoint. Isolate each replay to avoid counting earlier sends again.
 
-The asynchronous context manager handles resource cleanup.
+## 4. Event-time windows · CW2 2.2
 
-## 3. Data provenance and timestamp adjustment
+Use [windows.sql](windows.sql) with input alias `warehousein` and output alias `lakeout`. `TIMESTAMP BY event_timestamp` uses the replay clock. Each nonempty category and ten-second tumbling window produces one aggregate row.
 
-The events are replayed, source-derived warehouse telemetry.
+| Output | Meaning |
+| --- | --- |
+| WindowEnd, category | Window closing time and warehouse |
+| EventVolume | Count of all events, including non-alert events |
+| AvgMetricValue | Arithmetic mean of individual clipped risk ratios |
+| MaxLatencyMs | Largest converted transport delay in milliseconds |
 
-Historical observations are replayed using a new UTC start
-time. Event timestamps are calculated using the replay start
-time and the event sequence offset at 10 events per second.
+The output uses append mode and line-separated JSON in the ADLS Gen2 container `streaming-sink`. The path pattern is `windows/{date}/{time}` with date format `YYYY/MM/DD` and hour format `HH`. File boundaries need not match ten-second windows. A blob can contain several aggregate rows.
 
-The timestamps represent simulated streaming arrival patterns.
-They do not represent the original observation times.
+## 5. Serverless validation · CW2 2.3
 
-The event schema contains seven fields:
+**Hosting difference.** The brief names Linux Consumption. The recorded deployment used Linux Flex Consumption in Indonesia Central with Python 3.11 and the Python v2 programming model. The hosting choice remains a deviation for assessor review. The implementation uses a Blob trigger with an Event Grid event source.
 
-- event_id
-- product_id
-- category
-- event_type
-- metric_value
-- latency_ms
-- event_timestamp
+[inspect_windows](function/function_app.py) reads UTF-8 JSON lines, skips blank lines, normalises field names and checks that risk lies in [0, 1]. It logs malformed records with their blob and line number and continues processing subsequent rows. For valid rows, the structured log includes warehouse, window end, volume, mean risk, maximum delay, threshold, alert flag and blob name.
 
-Warehouse identifiers provide the category.
-
-Transport delay is converted from seconds to milliseconds.
-
-## 4. Stream Analytics
-
-The Stream Analytics job uses one streaming unit.
-
-The query uses event-time processing and 10-second
-tumbling windows grouped by warehouse category.
-
-Calculated measures:
-
-- EventVolume: number of events
-- AvgMetricValue: average shelf-capacity risk
-- MaxLatencyMs: maximum converted transport delay
-
-Results are stored as newline-delimited JSON in ADLS Gen2.
-
-Container: streaming-sink
-
-Path pattern: windows/{date}/{time}
-
-## 5. Serverless validation
-
-A Python v2 Azure Function processes streaming output
-through an Event Grid-based Blob trigger.
-
-The implementation uses Linux Flex Consumption.
-This differs from the Linux Consumption plan named
-in the coursework specification.
-
-The function logs structured telemetry to Application Insights.
-
-Alert condition:
-
-AvgMetricValue > 0.75
-
-The threshold is defined by the coursework specification
-and does not represent an observed operational policy.
+Only `AvgMetricValue > 0.75` creates a warning. Equality is normal. This coursework threshold is not an observed business policy. The Function evaluates the mean across the warehouse window independently of the producer's individual event labels.
 
 ## 6. Experimental results
 
@@ -127,67 +78,53 @@ The W2 alert occurred in the window ending at
 
 The alert was verified through Application Insights.
 
-## 7. Execution instructions
+**Why only one warning?** An offline recount using the committed producer and history yielded 688 alert, 588 RFID scan, 621 pick and 603 pack events. A high-risk event can share a window with many lower-risk observations. The live W2 warning represents a five-event average. The 78 rows count warehouse/window pairs across 26 distinct closing times.
 
-Install dependencies:
+## 7. Reproduce the run
 
-    python -m pip install -r requirements.txt
+From the repository root, activate a dedicated Python environment. The preview reads local data without sending messages.
 
-Configure EH_SEND and EH_NAME as environment variables.
+```bash
+cd phase2_streaming
+python -m pip install -r requirements.txt
+python producer.py
+```
 
-The producer reads [the Phase 1 history export](../data/history.csv) directly.
-
-Start Azure Stream Analytics before sending events.
-
-Preview events:
-
-    python producer.py
-
-Send events:
-
-    python producer.py --send
-
-Validate a single replay:
-
-    python validate_streaming.py
-
-The validation script assumes a single 2,500-event replay
-in the output location and excludes synthetic testing files.
-
-Use monitoring.kql in Application Insights to inspect alerts.
-Adjust the query time range when reviewing older executions.
+1. Configure the Event Hub named `warehouse` and a separate listener for Stream Analytics. Set `EH_SEND` to the send connection string privately and `EH_NAME` to the hub name. Do not commit credentials.
+2. Create the sink container and configure the aliases, JSON format and query from section 4. Grant the job write access. Set up the Function as described below before the live replay.
+3. Use an isolated output location for one replay. The validator scans all JSON blobs under `windows/` except `windows/testing/`. Preserve previous evidence separately. Start Stream Analytics and wait until running.
+4. Run `python producer.py --send`. Capture the replay start, totals and duration. Wait for the final output files and Function logs before validation.
+5. Set `ACCOUNT` in [validate_streaming.py](validate_streaming.py) to the storage account. Sign in with Azure CLI using an identity with blob read access. Run `python validate_streaming.py`. The script checks 2,500 total events, three warehouses and unique category/window pairs. It writes `streaming_results.csv`, `streaming_alerts.csv` and `warehouse_summary.csv` locally.
+6. Run [monitoring.kql](monitoring.kql) in Application Insights. Its default lookback is 24 hours. For an older run adjust both the query and portal time range. Match warehouse, window end, mean, volume and maximum delay against the validation output. Log arrival can occur later than the window end.
 
 ## 8. Function deployment
 
-The function directory contains the Python function,
-host configuration and deployment dependencies.
+Deploy the contents of [function/](function/) as the Function App project with [host.json](function/host.json) and its own [requirements](function/requirements.txt). Enable Application Insights and a system-assigned managed identity with access to trigger storage. Configure these application settings with your storage account name.
 
-The Function App uses a system-assigned managed identity
-with storage access permissions.
+| Setting | Value |
+| --- | --- |
+| `Lake__blobServiceUri` | `https://<account>.blob.core.windows.net` |
+| `Lake__queueServiceUri` | `https://<account>.queue.core.windows.net` |
 
-Required connection settings:
+The decorator binds `streaming-sink/{name}` through connection prefix `Lake`. Route BlobCreated events to `inspect_windows` with the Event Grid subject prefix `/blobServices/default/containers/streaming-sink/blobs/windows/`. Confirm that the function is enabled and use a fresh test blob to verify invocation.
 
-- Lake__blobServiceUri
-- Lake__queueServiceUri
+## 9. Boundary test and evidence
 
-An Event Grid subscription connects BlobCreated events
-under streaming-sink/windows/ to inspect_windows.
+Upload [trigger_test.json](trigger_test.json) as a new blob under `windows/testing/`. This fixture contains three synthetic JSON lines. Expect W1 at 0.42 to log normal, W2 at 0.89 to warn and W3 at exactly 0.75 to log normal. Check invocation logs directly because the monitoring query intentionally excludes test blobs.
 
-## 9. Testing
+| Phase 2 evidence pages | What to inspect |
+| --- | --- |
+| 1–4 | Producer totals, job metrics, reconciliation and W2 warning |
+| 5–11 | Event Hubs configuration, seven-field preview and failure handling |
+| 12–18 | Streaming unit, SQL, date partitions and JSON output |
+| 19–25 | Actual hosting plan, storage settings, deployed function and subscription |
+| 26–29 | Test invocation, threshold boundary and replay warning |
 
-Synthetic test records were used to verify alert behaviour.
+## 10. Capture and teardown checklist
 
-- 0.42: Normal
-- 0.89: Alert
-- 0.75: Normal
+This checklist describes the procedure. The screenshot portfolio does not establish final resource status.
 
-Synthetic test files are excluded from replay validation.
-
-## 10. Security and resource management
-
-Connection strings and credentials must remain outside
-the repository.
-
-Stream Analytics should be stopped after testing.
-Event Hubs resources should be removed after capturing
-the required demonstration and evidence.
+- Save the cloud recording, query, job metrics, validation CSVs and Application Insights evidence before teardown. Keep credentials out of recordings.
+- End the producer, allow remaining windows to flush and stop the Stream Analytics job. Confirm the stopped state.
+- Once the demonstration is complete, remove dedicated Event Hubs resources and unused Event Grid subscriptions. Check dependencies before removing the Function App or its supporting resources.
+- Preserve the shared ADLS data needed by later phases. Record the resource names, UTC time and stopped or deleted state using Azure activity logs or portal screenshots. Check for remaining billable resources.
