@@ -47,7 +47,7 @@ Each write uses the same product ID for both the document ID and partition key. 
 
 ### Original sequential ingestion results
 
-The figures below came from the earlier sequential implementation. They are baseline measurements only. The concurrent version has been tested offline with a simulated container. A separate Azure run is needed to measure its write time and verify real service behaviour.
+The earlier sequential run provides a baseline for the 100-product snapshot.
 
 | Metric | Result |
 |---|---:|
@@ -56,6 +56,12 @@ The figures below came from the earlier sequential implementation. They are base
 | Failed upserts | 0 |
 | Stored documents | 100 |
 | Execution duration | 2.43 seconds |
+
+### Concurrent Azure run
+
+The live run used `python ingest_products.py --concurrency 5` against `WarehouseDB/Products`. The container already held the same 100 products. The script reported 100 successful upserts, zero failures and 100 stored documents. Readback verified all six fields for every product.
+
+The write phase took **1.587 seconds**. This measurement excludes the verification query. The sequential and concurrent figures come from single runs, so they cannot establish a typical speedup.
 
 ### Partition key analysis
 
