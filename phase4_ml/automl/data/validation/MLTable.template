@@ -1,0 +1,9 @@
+paths:
+  - pattern: azureml://subscriptions/SUBSCRIPTION_ID/resourcegroups/rg-warehouse-analytics/workspaces/aml-warehouse-2052156/datastores/warehouse_gold_store/paths/exports/validation/*.csv
+
+transformations:
+  - read_delimited:
+      delimiter: ','
+      encoding: utf8
+      header: all_files_same_headers
+      infer_column_types: true
