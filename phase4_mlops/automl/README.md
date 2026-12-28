@@ -18,11 +18,11 @@ This finding establishes exact agreement in the observed sample. The original la
 
 ## Reproduce the check
 
-Run `python phase4_label_check.py "path/to/phase 1"` with history.csv, train.csv, validation.csv and test.csv in that folder. Only Python's standard library is required. Metrics above were transcribed from Azure ML Studio. The script checks the CSV splits and label relationship.
+Run `python phase4_mlops/automl/phase4_label_check.py data` from the repository root with history.csv, train.csv, validation.csv and test.csv in that folder. Only Python's standard library is required. Metrics above were transcribed from Azure ML Studio. The script checks the CSV splits and label relationship.
 
 ## Recreate the assets in Azure Cloud Shell (Bash)
 
-Run from phase4_ml/automl with Azure CLI v2 and the ml extension. Skip registration if version 1 already exists. The workspace, cpu-cluster and Gold CSV exports must already exist. Grant the compute and workspace identities Storage Blob Data Reader on gold and enable workspace identity access for Studio preview. Each template refers to the CSVs currently in its split folder. Preserve the original files to reproduce the split.
+Run from phase4_mlops/automl with Azure CLI v2 and the ml extension. Skip registration if version 1 already exists. The workspace, cpu-cluster and Gold CSV exports must already exist. Grant the compute and workspace identities Storage Blob Data Reader on gold and enable workspace identity access for Studio preview. Each template refers to the CSVs currently in its split folder. Preserve the original files to reproduce the split.
 
 To prepare the definitions offline, set SUB_ID to your subscription ID first. Generated files go to a temporary directory outside Git.
 

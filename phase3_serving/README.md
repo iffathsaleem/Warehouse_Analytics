@@ -150,8 +150,7 @@ Features:
 ## 6. Running the Cosmos DB scripts
 
 Provision the database and container described above.
-Place the Phase 1 snapshot.csv export in the parent
-directory of phase3_serving.
+The preparation script reads [the latest product snapshot](../data/snapshot.csv) directly.
 
 Install the dependencies:
 

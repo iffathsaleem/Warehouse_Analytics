@@ -3,6 +3,7 @@ import csv
 import json
 import os
 import sys
+from pathlib import Path
 
 from datetime import datetime, timezone, timedelta
 
@@ -21,7 +22,7 @@ EVENT_TYPES = ["rfid_scan", "pick", "pack"]
 def load_records():
 
     with open(
-        "history.csv",
+        Path(__file__).resolve().parents[1] / "data" / "history.csv",
         encoding="utf-8-sig",
         newline=""
     ) as file:

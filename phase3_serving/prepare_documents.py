@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Define file paths
 BASE_DIR = Path(__file__).resolve().parent
-SOURCE_FILE = BASE_DIR.parent / "snapshot.csv"
+SOURCE_FILE = BASE_DIR.parent / "data" / "snapshot.csv"
 OUTPUT_FILE = BASE_DIR / "products.json"
 
 

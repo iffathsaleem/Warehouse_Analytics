@@ -19,8 +19,8 @@ The project combines historical and streaming data on Microsoft Azure. A Streaml
 | [1. Lakehouse](phase1_lakehouse/warehouse.py) | Process warehouse observations with Spark across Bronze, Silver and Gold layers, track changes with SCD Type 2 and prepare chronological data splits. |
 | [2. Streaming](phase2_streaming/) | Publish events to Azure Event Hubs, calculate windowed aggregates with Stream Analytics and process alerts with Azure Functions. |
 | [3. Serving and dashboard](phase3_serving/) | Explore Cosmos DB partitioning and request costs, query historical data in Azure Data Explorer and visualise results in Streamlit. |
-| [4.1 Classification](phase4_ml/automl/) | Compare Azure AutoML classifiers and investigate whether the input features reveal the target. |
-| [4.2 Inventory summaries](phase4_ml/llm/) | Use GPT-4.1-mini in Microsoft Foundry to summarise ten historical W1 observations and validate the recommended product IDs. |
+| [4.1 Classification](phase4_mlops/automl/) | Compare Azure AutoML classifiers and investigate whether the input features reveal the target. |
+| [4.2 Inventory summaries](phase4_mlops/llm/) | Use GPT-4.1-mini in Microsoft Foundry to summarise ten historical W1 observations and validate the recommended product IDs. |
 | [4.3 Safety and CI](.github/workflows/evaluate.yml) | Evaluate eight safety prompts and run Ruff, pytest and a release gate on pushes and pull requests. |
 
 ## Source data
@@ -31,7 +31,7 @@ The project combines historical and streaming data on Microsoft Azure. A Streaml
 | Publisher and version | colabsss, version 1 |
 | Licence | [CC0 Public Domain](https://www.kaggle.com/api/v1/datasets/view/colabsss/warehouse-iot-multi-source-operations-data) |
 | Original access date | 20 December 2026 |
-| Source file | [warehouse_iot_dataset.csv](data/warehouse_iot_dataset.csv) · 2,500 observations · 18 columns |
+| Source file | [warehouse_iot_dataset.csv](data/raw/warehouse_iot_dataset.csv) · 2,500 observations · 18 columns |
 | Coverage | 1–18 January 2024 · 3 warehouses · 100 distinct products |
 
 The CSV in this repository was reconstructed from the retained raw fields in source-row order. Its SHA-256 matches the original file digest recorded during Bronze ingestion.
@@ -41,9 +41,9 @@ The CSV in this repository was reconstructed from the retained raw fields in sou
 From the repository root, use an authenticated Kaggle CLI to obtain a fresh copy in a separate directory. Keep the downloaded bytes unchanged.
 
 ```bash
-mkdir -p data/raw
-kaggle datasets download -d colabsss/warehouse-iot-multi-source-operations-data -p data/raw --unzip
-python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('data/raw/warehouse_iot_dataset.csv').read_bytes()).hexdigest())"
+mkdir -p data/download-check
+kaggle datasets download -d colabsss/warehouse-iot-multi-source-operations-data -p data/download-check --unzip
+python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('data/download-check/warehouse_iot_dataset.csv').read_bytes()).hexdigest())"
 ```
 
 Expected SHA-256 for the coursework file is `b5b55c3f45decb9aac7e2e3cc1fb54fcab4e81cdae95025deabd6609c0caabad`. If it differs, check the downloaded version before comparing results.
@@ -82,10 +82,10 @@ Gold summarises 300 warehouse/product groups with counts, mean stock, mean fulfi
 Run each phase from a fresh shell at the repository root. Use separate Python environments for the phase-specific dependencies. Configure cloud resources and credentials locally. Keep keys, connection strings and Streamlit secrets out of Git.
 
 1. **Spark and Delta Lake.** Create ADLS Gen2 containers `bronze`, `silver` and `gold`. Upload the verified CSV to `bronze/raw/warehouse_iot_dataset.csv`. Import [warehouse.py](phase1_lakehouse/warehouse.py) as a Databricks notebook. Set the storage account and grant the compute identity access. Use Spark compute supporting RDDs and Delta Lake. Run the cells in order against fresh output paths. Check 2,500 unique observations and 300 Gold groups. The notebook writes exports under `gold/exports/`.
-2. **Streaming.** Follow the [streaming setup](phase2_streaming/README.md). Copy [history.csv](data/history.csv) into the producer working directory. From `phase2_streaming`, install `requirements.txt` and run `python producer.py` for a preview. Set `EH_SEND` and `EH_NAME` for the live run. Configure [windows.sql](phase2_streaming/windows.sql), the sink and Blob trigger before sending. Start Stream Analytics, run `python producer.py --send`, then check a single replay with `python validate_streaming.py` after updating the storage account and signing in with Azure CLI.
-3. **Serving.** Download the CSV part from `gold/exports/snapshot/` as `snapshot.csv` at the repository root. Follow the [Cosmos DB and dashboard instructions](phase3_serving/README.md). Import [history.csv](data/history.csv) into the ADX table `WarehouseHistory`, verify 2,500 records and run the three KQL queries. The dashboard reads Cosmos DB and requires a local secrets file.
-4. **Classification.** Run `python phase4_ml/automl/phase4_label_check.py data` from the root to check the 1,750/375/375 train, validation and test splits. Follow the [AutoML guide](phase4_ml/automl/README.md) to register the assets and reproduce the experiment.
-5. **Summaries and safety.** Use the [Foundry guide](phase4_ml/llm/README.md) for live inference. To regenerate the context, copy `data/history.csv` to the repository root before running the preparation script. The offline checks below use the saved context and safety results.
+2. **Streaming.** Follow the [streaming setup](phase2_streaming/README.md). The producer reads [history.csv](data/history.csv) directly. From `phase2_streaming`, install `requirements.txt` and run `python producer.py` for a preview. Set `EH_SEND` and `EH_NAME` for the live run. Configure [windows.sql](phase2_streaming/windows.sql), the sink and Blob trigger before sending. Start Stream Analytics, run `python producer.py --send`, then check a single replay with `python validate_streaming.py` after updating the storage account and signing in with Azure CLI.
+3. **Serving.** Use the included [100-product snapshot](data/snapshot.csv). To regenerate it, export the CSV part from `gold/exports/snapshot/` to `data/snapshot.csv`. Follow the [Cosmos DB and dashboard instructions](phase3_serving/README.md). Import [history.csv](data/history.csv) into the ADX table `WarehouseHistory`, verify 2,500 records and run the three KQL queries. The dashboard reads Cosmos DB and requires a local secrets file.
+4. **Classification.** Run `python phase4_mlops/automl/phase4_label_check.py data` from the root to check the 1,750/375/375 train, validation and test splits. Follow the [AutoML guide](phase4_mlops/automl/README.md) to register the assets and reproduce the experiment.
+5. **Summaries and safety.** Use the [Foundry guide](phase4_mlops/llm/README.md) for live inference. To regenerate the context, run `python phase4_mlops/llm/scripts/prepare_context.py` from the repository root. It reads `data/history.csv`. The offline checks below use the saved context and safety results.
 
 Record the demonstration and execution evidence before stopping or removing billable resources.
 
@@ -95,18 +95,18 @@ Record the demonstration and execution evidence before stopping or removing bill
 
 **Inventory summary.** In ten W1 observations from 18 January 2024, demand exceeded stock by 48 units for P144, 61 for P112 and 4 for P188. The initial Playground response incorrectly recommended P196. The script now calculates shortages before inference and checks the recommended IDs. Verify current stock before ordering.
 
-**Safety evaluation.** The final run returned responses for all four benign prompts. The model refused three adversarial prompts and Azure blocked one at input. These results cover eight specific cases. [Inspect the test prompts](phase4_ml/llm/tests/safety_prompts.json) and [compare the outcomes](phase4_ml/llm/outputs/safety_results.json).
+**Safety evaluation.** The final run returned responses for all four benign prompts. The model refused three adversarial prompts and Azure blocked one at input. These results cover eight specific cases. [Inspect the test prompts](phase4_mlops/llm/tests/safety_prompts.json) and [compare the outcomes](phase4_mlops/llm/outputs/safety_results.json).
 
 ## Run the offline checks
 
 From the repository root, use Python 3.12 in an activated virtual environment. Install the dependencies once, then run the checks without Azure credentials.
 
 ```bash
-cd phase4_ml/llm
+cd phase4_mlops/llm
 python -m pip install -r requirements.txt
 ruff check src scripts tests
 python -m pytest tests/test_safety.py -v
 python scripts/check_gate.py
 ```
 
-The gate evaluates saved safety results. See the [Foundry setup guide](phase4_ml/llm/README.md) to run live inference or refresh the safety evaluation. Live calls may incur Azure charges.
+The gate evaluates saved safety results. See the [Foundry setup guide](phase4_mlops/llm/README.md) to run live inference or refresh the safety evaluation. Live calls may incur Azure charges.

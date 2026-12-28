@@ -9,7 +9,7 @@ config = json.loads(
     (ROOT / "config/settings.json").read_text()
 )
 
-source = ROOT.parent.parent / "history.csv"
+source = ROOT.parent.parent / "data" / "history.csv"
 
 with source.open(encoding="utf-8-sig") as f:
     rows = [

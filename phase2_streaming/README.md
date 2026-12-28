@@ -135,8 +135,7 @@ Install dependencies:
 
 Configure EH_SEND and EH_NAME as environment variables.
 
-Place the Phase 1 history.csv export in the working
-directory expected by the producer.
+The producer reads [the Phase 1 history export](../data/history.csv) directly.
 
 Start Azure Stream Analytics before sending events.
 
