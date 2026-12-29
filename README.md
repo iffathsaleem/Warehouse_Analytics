@@ -6,6 +6,8 @@
 
 Student ID **w2052156** · Terminal digit **6** · Track **EVEN** (Warehouse IoT)
 
+[Open the public Streamlit dashboard](https://iffath-warehouse-analytics.streamlit.app/) to explore the January 2024 Gold snapshot of 100 products.
+
 **Video demonstration** — Link pending.
 
 This project explores three warehouse questions. Where did demand exceed stock? How can operators monitor incoming events? How can they check an AI-generated replenishment recommendation against the original records?
@@ -105,7 +107,7 @@ From the repository root, use Python 3.12 in an activated virtual environment. I
 cd phase4_mlops/llm
 python -m pip install -r requirements.txt
 ruff check src scripts tests
-python -m pytest tests/test_safety.py -v
+python -m pytest tests -v
 python scripts/check_gate.py
 ```
 

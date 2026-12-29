@@ -53,7 +53,9 @@ The initial run recorded S01 as incomplete. After increasing the output allowanc
 Run these checks from phase4_mlops/llm after installing requirements.
 
     ruff check src scripts tests
-    python -m pytest tests/test_safety.py -v
+    python -m pytest tests -v
     python scripts/check_gate.py
+
+The 18 offline tests include seven cases that run the inference script with a simulated client. They check the system prompt, ten-record payload, calculated means, request settings and saved JSON. Refusals, missing structured responses, invalid evidence, incorrect product IDs and incomplete input must preserve the previous output. The tests use temporary files and do not measure live model behaviour.
 
 The repository workflow .github/workflows/evaluate.yml runs these checks on pushes and pull requests. It examines saved results without Azure credentials. To refresh the evidence, configure the environment as above and run python src/safety_evaluation.py. This makes eight live requests and replaces outputs/safety_results.json. Review the changes before committing.

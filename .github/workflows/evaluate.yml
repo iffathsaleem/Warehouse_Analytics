@@ -27,6 +27,6 @@ jobs:
       - name: Lint Python
         run: ruff check src scripts tests
       - name: Test schema, grounding and prompts
-        run: python -m pytest tests/test_safety.py -v
+        run: python -m pytest tests -v
       - name: Check configuration and saved safety results
         run: python scripts/check_gate.py
