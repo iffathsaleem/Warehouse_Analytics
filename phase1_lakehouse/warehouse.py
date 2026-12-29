@@ -6,6 +6,7 @@ if TYPE_CHECKING:
 
 import csv
 import io
+import os
 import hashlib
 import time
 
@@ -15,7 +16,7 @@ from pyspark.sql import functions as F, Window, SparkSession
 # COMMAND ----------
 
 spark = SparkSession.builder.getOrCreate()
-account = "stwarehouse2052156"
+account = os.environ["WAREHOUSE_STORAGE_ACCOUNT"]
 host = account + ".dfs.core.windows.net"
 spark.conf.set("spark.sql.session.timeZone", "UTC")
 def root(c):

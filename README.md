@@ -4,7 +4,7 @@
 
 **6DATA006W.1 · Big Data Analytics · CW2**
 
-Student ID **w2052156** · Terminal digit **6** · Track **EVEN** (Warehouse IoT)
+Track **EVEN** (Warehouse IoT)
 
 [Open the public Streamlit dashboard](https://iffath-warehouse-analytics.streamlit.app/) to explore the January 2024 Gold snapshot of 100 products.
 
@@ -83,7 +83,7 @@ Gold summarises 300 warehouse/product groups with counts, mean stock, mean fulfi
 
 Run each phase from a fresh shell at the repository root. Use separate Python environments for the phase-specific dependencies. Configure cloud resources and credentials locally. Keep keys, connection strings and Streamlit secrets out of Git.
 
-1. **Spark and Delta Lake.** Create ADLS Gen2 containers `bronze`, `silver` and `gold`. Upload the verified CSV to `bronze/raw/warehouse_iot_dataset.csv`. Import [warehouse.py](phase1_lakehouse/warehouse.py) as a Databricks notebook. Set the storage account and grant the compute identity access. Use Spark compute supporting RDDs and Delta Lake. Run the cells in order against fresh output paths. Check 2,500 unique observations and 300 Gold groups. The notebook writes exports under `gold/exports/`.
+1. **Spark and Delta Lake.** Create ADLS Gen2 containers `bronze`, `silver` and `gold`. Upload the verified CSV to `bronze/raw/warehouse_iot_dataset.csv`. Import [warehouse.py](phase1_lakehouse/warehouse.py) as a Databricks notebook. Set `WAREHOUSE_STORAGE_ACCOUNT` on the cluster and grant the compute identity access. Use Spark compute supporting RDDs and Delta Lake. Run the cells in order against fresh output paths. Check 2,500 unique observations and 300 Gold groups. The notebook writes exports under `gold/exports/`.
 2. **Streaming.** Follow the [streaming setup](phase2_streaming/README.md). The producer reads [history.csv](data/history.csv) directly. From `phase2_streaming`, install `requirements.txt` and run `python producer.py` for a preview. Set `EH_SEND` and `EH_NAME` for the live run. Configure [windows.sql](phase2_streaming/windows.sql), the sink and Blob trigger before sending. Start Stream Analytics, run `python producer.py --send`, then check a single replay with `python validate_streaming.py` after updating the storage account and signing in with Azure CLI.
 3. **Serving.** Use the included [100-product snapshot](data/snapshot.csv). To regenerate it, export the CSV part from `gold/exports/snapshot/` to `data/snapshot.csv`. Follow the [Cosmos DB and dashboard instructions](phase3_serving/README.md). Import [history.csv](data/history.csv) into the ADX table `WarehouseHistory`, verify 2,500 records and run the three KQL queries. The dashboard reads Cosmos DB and requires a local secrets file.
 4. **Classification.** Run `python phase4_mlops/automl/phase4_label_check.py data` from the root to check the 1,750/375/375 train, validation and test splits. Follow the [AutoML guide](phase4_mlops/automl/README.md) to register the assets and reproduce the experiment.

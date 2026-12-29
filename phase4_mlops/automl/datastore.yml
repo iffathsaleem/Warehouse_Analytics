@@ -2,5 +2,5 @@ $schema: https://azuremlschemas.azureedge.net/latest/azureDataLakeGen2.schema.js
 name: warehouse_gold_store
 type: azure_data_lake_gen2
 description: Phase 1 Gold datasets for warehouse classification
-account_name: stwarehouse2052156
+account_name: STORAGE_ACCOUNT
 filesystem: gold

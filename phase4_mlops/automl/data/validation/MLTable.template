@@ -1,5 +1,5 @@
 paths:
-  - pattern: azureml://subscriptions/SUBSCRIPTION_ID/resourcegroups/rg-warehouse-analytics/workspaces/aml-warehouse-2052156/datastores/warehouse_gold_store/paths/exports/validation/*.csv
+  - pattern: azureml://subscriptions/SUBSCRIPTION_ID/resourcegroups/rg-warehouse-analytics/workspaces/WORKSPACE_NAME/datastores/warehouse_gold_store/paths/exports/validation/*.csv
 
 transformations:
   - read_delimited:

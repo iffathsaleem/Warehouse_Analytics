@@ -1,6 +1,6 @@
 # Phase 2 – Real-Time Streaming and Serverless Processing
 
-**w2052156 · EVEN track · Warehouse IoT** · [Project overview](../README.md)
+**EVEN track · Warehouse IoT** · [Project overview](../README.md)
 
 This replay asks whether a warehouse's average stock risk exceeds the coursework threshold during a ten-second interval. It uses historical observations with a new clock. No live RFID devices or network latency measurements are involved.
 
@@ -94,7 +94,7 @@ python producer.py
 2. Create the sink container and configure the aliases, JSON format and query from section 4. Grant the job write access. Set up the Function as described below before the live replay.
 3. Use an isolated output location for one replay. The validator scans all JSON blobs under `windows/` except `windows/testing/`. Preserve previous evidence separately. Start Stream Analytics and wait until running.
 4. Run `python producer.py --send`. Capture the replay start, totals and duration. Wait for the final output files and Function logs before validation.
-5. Set `ACCOUNT` in [validate_streaming.py](validate_streaming.py) to the storage account. Sign in with Azure CLI using an identity with blob read access. Run `python validate_streaming.py`. The script checks 2,500 total events, three warehouses and unique category/window pairs. It writes `streaming_results.csv`, `streaming_alerts.csv` and `warehouse_summary.csv` locally.
+5. Set the `WAREHOUSE_STORAGE_ACCOUNT` environment variable to your storage account name before running [validate_streaming.py](validate_streaming.py). Sign in with Azure CLI using an identity with blob read access. Run `python validate_streaming.py`. The script checks 2,500 total events, three warehouses and unique category/window pairs. It writes `streaming_results.csv`, `streaming_alerts.csv` and `warehouse_summary.csv` locally.
 6. Run [monitoring.kql](monitoring.kql) in Application Insights. Its default lookback is 24 hours. For an older run adjust both the query and portal time range. Match warehouse, window end, mean, volume and maximum delay against the validation output. Log arrival can occur later than the window end.
 
 ## 8. Function deployment

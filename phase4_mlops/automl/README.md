@@ -24,25 +24,28 @@ Run `python phase4_mlops/automl/phase4_label_check.py data` from the repository 
 
 Run from phase4_mlops/automl with Azure CLI v2 and the ml extension. Skip registration if version 1 already exists. The workspace, cpu-cluster and Gold CSV exports must already exist. Grant the compute and workspace identities Storage Blob Data Reader on gold and enable workspace identity access for Studio preview. Each template refers to the CSVs currently in its split folder. Preserve the original files to reproduce the split.
 
-To prepare the definitions offline, set SUB_ID to your subscription ID first. Generated files go to a temporary directory outside Git.
+Set your workspace and storage account names below. For offline preparation, provide SUB_ID directly instead of querying Azure CLI. Generated files go to a temporary directory outside Git.
 
 ```bash
-export RG=rg-warehouse-analytics AML_WS=aml-warehouse-2052156
+export RG=rg-warehouse-analytics
+export AML_WS="<your-workspace-name>"
+export WAREHOUSE_STORAGE_ACCOUNT="<your-storage-account-name>"
 SUB_ID=$(az account show --query id -o tsv)
 ```
 
 ```bash
 out=$(mktemp -d) || return 1
+sed "s/STORAGE_ACCOUNT/${WAREHOUSE_STORAGE_ACCOUNT:?Set WAREHOUSE_STORAGE_ACCOUNT}/" datastore.yml > "$out/datastore.yml"
 for split in train validation test; do
   mkdir -p "$out/$split" &&
-  sed "s/SUBSCRIPTION_ID/${SUB_ID:?Set SUB_ID}/" "data/$split/MLTable.template" > "$out/$split/MLTable" || break
+  sed "s/SUBSCRIPTION_ID/${SUB_ID:?Set SUB_ID}/;s/WORKSPACE_NAME/${AML_WS:?Set AML_WS}/" "data/$split/MLTable.template" > "$out/$split/MLTable" || break
 done
 ```
 
 For a fresh workspace only, register the datastore and assets in the same shell.
 
 ```bash
-az ml datastore create -f datastore.yml -g "$RG" -w "$AML_WS" --output none &&
+az ml datastore create -f "$out/datastore.yml" -g "$RG" -w "$AML_WS" --output none &&
 for split in train validation test; do
   az ml data create -g "$RG" -w "$AML_WS" --type mltable --path "$out/$split" --name "warehouse_$split" --version 1 || break
 done

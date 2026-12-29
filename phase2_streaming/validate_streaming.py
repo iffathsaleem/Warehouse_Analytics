@@ -1,10 +1,11 @@
 import json
+import os
 import pandas as pd
 from azure.identity import AzureCliCredential
 from azure.storage.blob import BlobServiceClient
 
 # Storage configuration
-ACCOUNT = "stwarehouse2052156"
+ACCOUNT = os.environ["WAREHOUSE_STORAGE_ACCOUNT"]
 CONTAINER = "streaming-sink"
 THRESHOLD = 0.75
 
