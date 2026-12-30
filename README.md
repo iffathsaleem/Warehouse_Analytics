@@ -4,7 +4,7 @@
 
 **6DATA006W.1 · Big Data Analytics · CW2**
 
-Track **EVEN** (Warehouse IoT)
+Student ID **w2052156** · Terminal digit **6** · Track **EVEN** (Warehouse IoT)
 
 [Open the public Streamlit dashboard](https://iffath-warehouse-analytics.streamlit.app/) to explore the January 2024 Gold snapshot of 100 products.
 
