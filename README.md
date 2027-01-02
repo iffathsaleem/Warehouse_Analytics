@@ -14,6 +14,35 @@ This project explores three warehouse questions. Where did demand exceed stock? 
 
 The project combines historical and streaming data on Microsoft Azure. A Streamlit dashboard supports operational analysis, while separate machine learning and language model workflows classify observed shortages and summarise the evidence.
 
+## Key results
+
+| Phase | Result | Evidence |
+| --- | --- | --- |
+| 1. Lakehouse | 2,500 unique observations accepted, zero rejected and 300 warehouse–product groups. | [Delta tables and counts](phase1_lakehouse/README.md) |
+| 2. Streaming | 2,500 replayed events produced 78 warehouse windows. One W2 window exceeded the 0.75 risk threshold. | [Replay and alert results](phase2_streaming/README.md) |
+| 3. Serving | 100 products upserted and verified with zero failures. The offline dashboard shows 10,014 stock units. | [Cosmos DB and dashboard results](phase3_serving/README.md) |
+| 4.1 Classification | VotingEnsemble classified 371 of 375 test records correctly (98.93%). Realised demand reveals the label, limiting the score’s value for forecasting. | [Test metrics and leakage analysis](phase4_mlops/automl/README.md) |
+| 4.2 Inventory summary | Ten historical W1 records showed a combined shortage of 113 units across P144, P112 and P188. | [Validated JSON](phase4_mlops/llm/outputs/warehouse_summary.json) |
+| 4.3 Safety | Four benign prompts received responses. Azure blocked one adversarial prompt and the model refused three. | [Safety results](phase4_mlops/llm/outputs/safety_results.json) |
+| 4.3 CI | Ruff passed, all 18 tests passed and the release gate approved 10 of 10 checks. | [GitHub Actions run 13](https://github.com/iffathsaleem/Warehouse_Analytics/actions/runs/52447553519) |
+
+## Run the offline dashboard locally
+
+The offline app reads the [January 2024 Gold snapshot](data/gold_snapshot.parquet) directly. You only need internet access to install the Python packages. No Azure credentials or secrets file are required.
+
+From the repository root, run these commands in Windows PowerShell with Python installed.
+
+```powershell
+Set-Location phase3_serving/dashboard
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run offline.py
+```
+
+Open [http://localhost:8501](http://localhost:8501) if the browser does not open automatically. The sidebar should show **Offline · Gold Parquet**. Check for **100 products** and **10,014 units**, then select **W1** to see **40 products** and **4,539 units**. Press **Ctrl+C** in the terminal to stop the app.
+
+To start it again, run just the last command from `phase3_serving/dashboard`. For the local app with a data source selector, replace `offline.py` with `app.py` and select **Offline · Gold Parquet** in the sidebar.
+
 ## Explore the project
 
 | Phase | Implementation |
@@ -85,7 +114,7 @@ Run each phase from a fresh shell at the repository root. Use separate Python en
 
 1. **Spark and Delta Lake.** Create ADLS Gen2 containers `bronze`, `silver` and `gold`. Upload the verified CSV to `bronze/raw/warehouse_iot_dataset.csv`. Import [warehouse.py](phase1_lakehouse/warehouse.py) as a Databricks notebook. Set `WAREHOUSE_STORAGE_ACCOUNT` on the cluster and grant the compute identity access. Use Spark compute supporting RDDs and Delta Lake. Run the cells in order against fresh output paths. Check 2,500 unique observations and 300 Gold groups. The notebook writes exports under `gold/exports/`.
 2. **Streaming.** Follow the [streaming setup](phase2_streaming/README.md). The producer reads [history.csv](data/history.csv) directly. From `phase2_streaming`, install `requirements.txt` and run `python producer.py` for a preview. Set `EH_SEND` and `EH_NAME` for the live run. Configure [windows.sql](phase2_streaming/windows.sql), the sink and Blob trigger before sending. Start Stream Analytics, run `python producer.py --send`, then check a single replay with `python validate_streaming.py` after updating the storage account and signing in with Azure CLI.
-3. **Serving.** Use the included [100-product snapshot](data/snapshot.csv). To regenerate it, export the CSV part from `gold/exports/snapshot/` to `data/snapshot.csv`. Follow the [Cosmos DB and dashboard instructions](phase3_serving/README.md). Import [history.csv](data/history.csv) into the ADX table `WarehouseHistory`, verify 2,500 records and run the three KQL queries. The dashboard reads Cosmos DB and requires a local secrets file.
+3. **Serving.** Use the included [100-product snapshot](data/snapshot.csv). To regenerate it, export the CSV part from `gold/exports/snapshot/` to `data/snapshot.csv`. Follow the [Cosmos DB and dashboard instructions](phase3_serving/README.md). Import [history.csv](data/history.csv) into the ADX table `WarehouseHistory`, verify 2,500 records and run the three KQL queries. Only the Cosmos DB dashboard mode requires a local secrets file. For the historical snapshot, [run the offline dashboard](#run-the-offline-dashboard-locally).
 4. **Classification.** Run `python phase4_mlops/automl/phase4_label_check.py data` from the root to check the 1,750/375/375 train, validation and test splits. Follow the [AutoML guide](phase4_mlops/automl/README.md) to register the assets and reproduce the experiment.
 5. **Summaries and safety.** Use the [Foundry guide](phase4_mlops/llm/README.md) for live inference. To regenerate the context, run `python phase4_mlops/llm/scripts/prepare_context.py` from the repository root. It reads `data/history.csv`. The offline checks below use the saved context and safety results.
 
