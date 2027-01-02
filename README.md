@@ -10,6 +10,8 @@ Student ID **w2052156** · Terminal digit **6** · Track **EVEN** (Warehouse IoT
 
 **Video demonstration** — [Watch the Azure warehouse analytics pipeline on YouTube](https://youtu.be/SRB9YNcjqLQ) (2:54).
 
+**Microsoft Foundry deployment** — `gpt-4.1-mini` (version `2025-04-14`), Global Standard, Korea Central.
+
 This project explores three warehouse questions. Where did demand exceed stock? How can operators monitor incoming events? How can they check an AI-generated replenishment recommendation against the original records?
 
 The project combines historical and streaming data on Microsoft Azure. A Streamlit dashboard supports operational analysis, while separate machine learning and language model workflows classify observed shortages and summarise the evidence.
